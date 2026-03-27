@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zohan Studio - Enterprise Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        @media print { .no-print { display: none !important; } .print-only { display: block !important; } }
+        .print-only { display: none; }
+        #mainApp { display: none; }
+        .glass { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+    </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-900">
+
+    <div id="loginScreen" class="h-screen flex items-center justify-center bg-[#0f172a]">
+        <div class="bg-white p-10 rounded-[2rem] shadow-2xl w-[400px] text-center border-b-[10px] border-blue-600">
+            <div class="w-20 h-20 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-6 text-3xl font-black">Z</div>
+            <h2 class="text-3xl font-extrabold text-slate-800">Welcome Back</h2>
+            <p class="text-slate-400 text-sm mt-2 mb-8 uppercase tracking-widest font-bold">Zohan Studio Manager</p>
+            <div class="space-y-4">
+                <input type="text" id="userInput" placeholder="Admin Username" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-4 focus:ring-blue-100 transition">
+                <input type="password" id="passInput" placeholder="Password" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-4 focus:ring-blue-100 transition">
+                <button onclick="checkLogin()" class="w-full bg-blue-600 text-white font-bold py-4 rounded-2xl hover:bg-blue-700 transition shadow-xl shadow-blue-200 active:scale-95">UNLOACK SYSTEM</button>
+            </div>
+            <p id="loginError" class="text-red-500 text-xs mt-6 hidden font-bold tracking-tight">❌ Incorrect Username or Password!</p>
+        </div>
+    </div>
+
+    <div id="mainApp" class="flex h-screen overflow-hidden">
+        
+        <aside class="w-72 bg-[#0f172a] text-white flex flex-col no-print">
+            <div class="p-8">
+                <h2 class="text-2xl font-black text-blue-400 tracking-tighter italic">ZOHAN STUDIO</h2>
+                <p class="text-[10px] text-slate-500 uppercase font-bold tracking-[0.2em]">Management Suite</p>
+            </div>
+            
+            <nav class="flex-1 px-6 space-y-2">
+                <button class="w-full flex items-center space-x-3 p-4 bg-blue-600 rounded-2xl shadow-lg font-bold">
+                    <i class="fas fa-grid-2 text-lg"></i><span>Dashboard</span>
+                </button>
+                <button onclick="exportToCSV()" class="w-full flex items-center space-x-3 p-4 hover:bg-slate-800 rounded-2xl transition text-slate-400">
+                    <i class="fas fa-file-csv text-emerald-500"></i><span>Export Backup</span>
+                </button>
+                <button onclick="window.print()" class="w-full flex items-center space-x-3 p-4 hover:bg-slate-800 rounded-2xl transition text-slate-400">
+                    <i class="fas fa-print text-blue-400"></i><span>Print Report</span>
+                </button>
+                <button onclick="logout()" class="w-full flex items-center space-x-3 p-4 hover:bg-red-900/30 rounded-2xl transition text-red-400 mt-20 font-bold border border-red-900/20">
+                    <i class="fas fa-power-off"></i><span>Logout</span>
+                </button>
+            </nav>
+            <div class="p-8 text-[10px] text-slate-600 font-bold uppercase">System Active | 2026</div>
+        </aside>
+
+        <main class="flex-1 flex flex-col overflow-y-auto">
+            
+            <header class="h-24 bg-white/80 backdrop-blur-md border-b flex items-center justify-between px-10 sticky top-0 z-50 no-print">
+                <div class="relative w-96">
+                    <i class="fas fa-search absolute left-5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input type="text" id="searchInput" onkeyup="filterItems()" placeholder="Search in records..." class="w-full bg-slate-100 border-none rounded-2xl py-3 pl-14 pr-6 focus:ring-2 focus:ring-blue-400 transition text-sm">
+                </div>
+                <div class="flex items-center space-x-6">
+                    <div class="text-right">
+                        <p id="liveDate" class="text-[10px] font-black text-slate-400 uppercase tracking-widest"></p>
+                        <p id="liveTime" class="text-lg font-bold text-slate-800 font-mono"></p>
+                    </div>
+                </div>
+            </header>
+
+            <div class="p-10 max-w-6xl mx-auto w-full">
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12 no-print">
+                    <div class="bg-white p-8 rounded-[2rem] shadow-sm border border-slate-100 group hover:shadow-xl transition-all duration-300">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-slate-400 font-bold text-xs uppercase">Total Products</span>
+                            <div class="bg-blue-50 text-blue-600 p-3 rounded-2xl"><i class="fas fa-box-open"></i></div>
+                        </div>
+                        <h3 id="totalCount" class="text-4xl font-black text-slate-800">0</h3>
+                    </div>
+                    <div class="bg-white p-8 rounded-[2rem] shadow-sm border border-slate-100 hover:shadow-xl transition">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-slate-400 font-bold text-xs uppercase">Inventory Value</span>
+                            <div class="bg-emerald-50 text-emerald-600 p-3 rounded-2xl"><i class="fas fa-wallet"></i></div>
+                        </div>
+                        <h3 id="totalValue" class="text-4xl font-black text-slate-800">Rs. 0</h3>
+                    </div>
+                    <div class="bg-white p-8 rounded-[2rem] shadow-sm border border-slate-100 text-center flex flex-col items-center justify-center">
+                        <p class="text-xs font-bold text-blue-600 uppercase mb-2">System Status</p>
+                        <div class="flex items-center space-x-2">
+                            <span class="w-3 h-3 bg-emerald-500 rounded-full animate-pulse"></span>
+                            <span class="font-black text-slate-800 tracking-tighter">SECURED & ACTIVE</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100 mb-12 no-print relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-bl-[100px] -z-10"></div>
+                    <h2 class="text-xl font-black text-slate-800 mb-8 flex items-center uppercase tracking-tight">
+                        <i class="fas fa-plus-circle text-blue-600 mr-3 text-2xl"></i> New Stock Entry
+                    </h2>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-bold text-slate-400 uppercase ml-2">Product Name</label>
+                            <input type="text" id="pName" placeholder="e.g. Herbal Tea" class="w-full bg-slate-50 p-4 rounded-2xl border-none outline-none focus:ring-2 focus:ring-blue-100 transition">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-bold text-slate-400 uppercase ml-2">Category</label>
+                            <input type="text" id="pCat" placeholder="e.g. Medicine" class="w-full bg-slate-50 p-4 rounded-2xl border-none outline-none focus:ring-2 focus:ring-blue-100 transition">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-bold text-slate-400 uppercase ml-2">Price (PKR)</label>
+                            <input type="number" id="pPrice" placeholder="0.00" class="w-full bg-slate-50 p-4 rounded-2xl border-none outline-none focus:ring-2 focus:ring-blue-100 transition">
+                        </div>
+                        <div class="pt-6">
+                            <button onclick="addItem()" class="w-full bg-slate-900 text-white font-black p-4 rounded-2xl hover:bg-blue-600 shadow-lg shadow-blue-100 transition transform active:scale-95">
+                                ADD PRODUCT
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-[2.5rem] shadow-xl border border-slate-100 overflow-hidden">
+                    <div class="print-only text-center p-12 border-b-[5px] border-slate-900">
+                        <h1 class="text-5xl font-black text-slate-900 tracking-tighter">ZOHAN STUDIO</h1>
+                        <p class="text-xl text-slate-500 font-bold mt-2 uppercase tracking-widest">Inventory Master Report</p>
+                        <p id="pDate" class="mt-4 font-mono text-sm"></p>
+                    </div>
+
+                    <table class="w-full text-left">
+                        <thead class="bg-slate-900 text-white text-[10px] font-black uppercase tracking-[0.2em]">
+                            <tr>
+                                <th class="p-8">Description</th>
+                                <th class="p-8">Category</th>
+                                <th class="p-8">Unit Price</th>
+                                <th class="p-8 text-center no-print">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryBody" class="divide-y divide-slate-50">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // LOGIN CHECK
+        function checkLogin() {
+            const u = document.getElementById('userInput').value;
+            const p = document.getElementById('passInput').value;
+            if(u === 'admin' && p === 'zohan123') {
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('mainApp').style.display = 'flex';
+                loadData();
+            } else {
+                const err = document.getElementById('loginError');
+                err.classList.remove('hidden');
+                setTimeout(() => err.classList.add('hidden'), 3000);
+            }
+        }
+
+        function logout() { location.reload(); }
+
+        // REAL-TIME CLOCK
+        setInterval(() => {
+            const d = new Date();
+            document.getElementById('liveTime').innerText = d.toLocaleTimeString();
+            document.getElementById('liveDate').innerText = d.toDateString();
+        }, 1000);
+
+        // DATA HANDLER
+        function addItem() {
+            const name = document.getElementById('pName').value;
+            const cat = document.getElementById('pCat').value;
+            const price = document.getElementById('pPrice').value;
+
+            if(!name || !price) { alert("Incomplete Data!"); return; }
+
+            const item = { id: Date.now(), name, cat: cat || 'General', price: parseFloat(price) };
+            const db = JSON.parse(localStorage.getItem('zohan_pro_v3')) || [];
+            db.push(item);
+            localStorage.setItem('zohan_pro_v3', JSON.stringify(db));
+
+            ['pName','pCat','pPrice'].forEach(id => document.getElementById(id).value = '');
+            loadData();
+        }
+
+        function loadData(filtered = null) {
+            const db = filtered || JSON.parse(localStorage.getItem('zohan_pro_v3')) || [];
+            const body = document.getElementById('inventoryBody');
+            const totalC = document.getElementById('totalCount');
+            const totalV = document.getElementById('totalValue');
+            
+            body.innerHTML = "";
+            let sum = 0;
+
+            db.forEach(item => {
+                sum += item.price;
+                body.innerHTML += `
+                    <tr class="hover:bg-slate-50/80 transition-all group">
+                        <td class="p-8 font-extrabold text-slate-700 tracking-tight">${item.name}</td>
+                        <td class="p-8"><span class="bg-blue-50 text-blue-600 px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest border border-blue-100">${item.cat}</span></td>
+                        <td class="p-8 font-mono font-bold text-emerald-600 text-lg">Rs. ${item.price.toLocaleString()}</td>
+                        <td class="p-8 text-center no-print">
+                            <button onclick="removeItem(${item.id})" class="w-10 h-10 rounded-full bg-red-50 text-red-400 hover:bg-red-500 hover:text-white transition-all shadow-sm">
+                                <i class="fas fa-trash-alt text-sm"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            totalC.innerText = db.length;
+            totalV.innerText = "Rs. " + sum.toLocaleString();
+            document.getElementById('pDate').innerText = "Generated: " + new Date().toLocaleString();
+        }
+
+        function removeItem(id) {
+            if(confirm("Confirm deletion of this record?")) {
+                let db = JSON.parse(localStorage.getItem('zohan_pro_v3'));
+                db = db.filter(i => i.id !== id);
+                localStorage.setItem('zohan_pro_v3', JSON.stringify(db));
+                loadData();
+            }
+        }
+
+        function filterItems() {
+            const term = document.getElementById('searchInput').value.toLowerCase();
+            const db = JSON.parse(localStorage.getItem('zohan_pro_v3')) || [];
+            loadData(db.filter(i => i.name.toLowerCase().includes(term) || i.cat.toLowerCase().includes(term)));
+        }
+
+        function exportToCSV() {
+            const db = JSON.parse(localStorage.getItem('zohan_pro_v3')) || [];
+            let csv = "Product,Category,Price\n";
+            db.forEach(i => csv += `${i.name},${i.cat},${i.price}\n`);
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Zohan_Backup_${Date.now()}.csv`;
+            a.click();
+        }
+    </script>
+</body>
+</html>
